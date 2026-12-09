@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Sridhar Electricals Logo Light">
+  <defs>
+    <linearGradient id="se-bg-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#183D2B"/>
+      <stop offset="100%" stop-color="#10291D"/>
+    </linearGradient>
+    <linearGradient id="se-accent-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E8F2E3"/>
+      <stop offset="100%" stop-color="#B7D7A8"/>
+    </linearGradient>
+  </defs>
+  <!-- Shield / Emblem Base -->
+  <rect x="28" y="28" width="456" height="456" rx="108" fill="url(#se-bg-light)"/>
+  <rect x="44" y="44" width="424" height="424" rx="94" fill="none" stroke="#B7D7A8" stroke-width="6" stroke-opacity="0.45"/>
+
+  <!-- Solar Rays (Top Arc) -->
+  <path d="M168 152 A104 104 0 0 1 344 152" fill="none" stroke="#B7D7A8" stroke-width="14" stroke-linecap="round"/>
+  <line x1="256" y1="76" x2="256" y2="102" stroke="#B7D7A8" stroke-width="12" stroke-linecap="round"/>
+  <line x1="176" y1="100" x2="194" y2="120" stroke="#B7D7A8" stroke-width="12" stroke-linecap="round"/>
+  <line x1="336" y1="100" x2="318" y2="120" stroke="#B7D7A8" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- Water Droplet (Plumbing & RO) -->
+  <path d="M256 154 C256 154 172 252 172 314 C172 362 210 400 256 400 C302 400 340 362 340 314 C340 252 256 154 256 154 Z" fill="url(#se-accent-light)" fill-opacity="0.22" stroke="#B7D7A8" stroke-width="12" stroke-linejoin="round"/>
+
+  <!-- Electrical Lightning Bolt (Core) -->
+  <path d="M276 178 L210 278 H258 L236 374 L310 264 H260 Z" fill="url(#se-accent-light)"/>
+</svg>
