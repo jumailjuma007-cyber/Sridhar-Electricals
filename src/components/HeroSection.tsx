@@ -63,7 +63,7 @@ export function HeroSection() {
 
           <div className="hero-reveal mt-8 flex flex-wrap items-center gap-3.5">
             <MagneticLink
-              href="#contact"
+              href="/contact"
               className="inline-flex items-center gap-2 rounded-2xl bg-[var(--forest)] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#183D2B]/20 transition hover:bg-[var(--dark-green)] dark:bg-[#B7D7A8] dark:text-[#10291D] dark:hover:bg-[#E8F2E3] sm:text-base"
             >
               Get Free Consultation

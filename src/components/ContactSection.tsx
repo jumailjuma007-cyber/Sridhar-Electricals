@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -11,8 +12,15 @@ import {
   PhoneCall,
   Send,
   AlertCircle,
+  Clock,
+  MapPin,
 } from "lucide-react";
-import { BUSINESS, buildWhatsAppUrl } from "@/data/business";
+import {
+  BUSINESS,
+  LOCATION,
+  hasStreetAddress,
+  buildWhatsAppUrl,
+} from "@/data/business";
 import { SERVICES } from "@/data/services";
 import { ScrollReveal } from "./ScrollReveal";
 
@@ -23,13 +31,29 @@ const formSchema = z.object({
     .trim()
     .min(7, "Please enter a valid phone number.")
     .regex(/^[+\d\s()-]+$/, "Use digits, spaces, +, - or parentheses only."),
+  email: z
+    .string()
+    .trim()
+    .max(120)
+    .optional()
+    .refine(
+      (value) => !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
+      "Enter a valid email address, or leave this blank."
+    ),
+  location: z
+    .string()
+    .trim()
+    .min(2, "Please enter your area, city or PIN code.")
+    .max(120),
   service: z.string().min(2, "Please select a service."),
   message: z.string().trim().max(1500).optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
-export function ContactSection({ preselectedSubject }: { preselectedSubject: string }) {
+export function ContactSection() {
+  const searchParams = useSearchParams();
+  const preselectedSubject = searchParams.get("subject") ?? "";
   const [submitState, setSubmitState] = useState<{
     status: "idle" | "submitting" | "success" | "error";
     enquiryId?: string;
@@ -48,6 +72,8 @@ export function ContactSection({ preselectedSubject }: { preselectedSubject: str
     defaultValues: {
       name: "",
       phone: "",
+      email: "",
+      location: "",
       service: SERVICES[0].title,
       message: "",
     },
@@ -84,7 +110,14 @@ export function ContactSection({ preselectedSubject }: { preselectedSubject: str
         enquiryId: json.enquiryId,
         submittedValues: data,
       });
-      reset({ name: "", phone: "", service: data.service, message: "" });
+      reset({
+        name: "",
+        phone: "",
+        email: "",
+        location: "",
+        service: data.service,
+        message: "",
+      });
     } catch {
       setSubmitState({
         status: "error",
@@ -101,13 +134,14 @@ export function ContactSection({ preselectedSubject }: { preselectedSubject: str
           <div className="lg:col-span-5">
             <ScrollReveal>
               <h2 className="font-display text-3xl font-bold tracking-tight text-[var(--fg-strong)] sm:text-4xl">
-                Need CCTV Installation? Let&apos;s Find the Right Security Solution.
+                Electrical, CCTV, Solar, RO or Plumbing? Let&apos;s Plan the Right Solution.
               </h2>
             </ScrollReveal>
             <ScrollReveal delay={0.1}>
               <p className="mt-4 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-                Speak directly with {BUSINESS.name} for CCTV installations, repairs, upgrades, or
-                electrical work. Request a callback or send your requirements on WhatsApp.
+                Speak directly with {BUSINESS.name} for installation, maintenance or repair across
+                electrical, CCTV surveillance, solar power, RO purifiers and plumbing. Request a
+                callback or send your requirements on WhatsApp.
               </p>
             </ScrollReveal>
 
@@ -144,6 +178,35 @@ export function ContactSection({ preselectedSubject }: { preselectedSubject: str
                 </div>
               </a>
 
+              <div className="glass-panel rounded-2xl p-4">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-soft)] text-[var(--forest)] dark:text-[#B7D7A8]">
+                    <Clock className="h-4 w-4" />
+                  </span>
+                  <div className="text-xs leading-relaxed text-[var(--muted)]">
+                    <span className="block font-semibold text-[var(--fg-strong)]">Working hours</span>
+                    {BUSINESS.hours}
+                  </div>
+                </div>
+                <div className="mt-3 flex items-start gap-3 border-t border-[var(--border)] pt-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-soft)] text-[var(--forest)] dark:text-[#B7D7A8]">
+                    <MapPin className="h-4 w-4" />
+                  </span>
+                  <div className="text-xs leading-relaxed text-[var(--muted)]">
+                    <span className="block font-semibold text-[var(--fg-strong)]">
+                      {hasStreetAddress() ? "Workshop address" : "Service area"}
+                    </span>
+                    {hasStreetAddress()
+                      ? [LOCATION.street, LOCATION.locality, LOCATION.region, LOCATION.postalCode]
+                          .filter(Boolean)
+                          .join(", ")
+                      : LOCATION.serviceAreas.length > 0
+                        ? LOCATION.serviceAreas.join(", ")
+                        : "Serving homes, shops, offices and worksites in the region — share your location for confirmation."}
+                  </div>
+                </div>
+              </div>
+
               <p className="rounded-2xl border border-[var(--border)] bg-[var(--surface-glass)] px-4 py-3 text-xs leading-relaxed text-[var(--muted)]">
                 Share your location and requirement — call, email or WhatsApp — and we will
                 arrange a site assessment before quoting.
@@ -152,7 +215,7 @@ export function ContactSection({ preselectedSubject }: { preselectedSubject: str
 
             <a
               href={buildWhatsAppUrl(
-                "Hello Sridhar Electrical Professional Work Shop, I would like to request a CCTV / Electrical quotation."
+                "Hello Sridhar Electrical Professional Work Shop, I would like to request a quotation for electrical, CCTV, solar, RO or plumbing work."
               )}
               target="_blank"
               rel="noopener noreferrer"
@@ -214,6 +277,52 @@ export function ContactSection({ preselectedSubject }: { preselectedSubject: str
                   {errors.phone && (
                     <p className="mt-1 text-xs text-red-600 dark:text-red-400">
                       {errors.phone.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="c-email"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)]"
+                  >
+                    Email (optional)
+                  </label>
+                  <input
+                    id="c-email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    {...register("email")}
+                    className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--fg-strong)] outline-none focus:border-[#B7D7A8]"
+                  />
+                  {errors.email && (
+                    <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                      {errors.email.message}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="c-location"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)]"
+                  >
+                    Area / City *
+                  </label>
+                  <input
+                    id="c-location"
+                    type="text"
+                    autoComplete="address-level2"
+                    placeholder="Area, town or PIN code"
+                    {...register("location")}
+                    className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--fg-strong)] outline-none focus:border-[#B7D7A8]"
+                  />
+                  {errors.location && (
+                    <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                      {errors.location.message}
                     </p>
                   )}
                 </div>
@@ -289,7 +398,11 @@ export function ContactSection({ preselectedSubject }: { preselectedSubject: str
                       </p>
                       <a
                         href={buildWhatsAppUrl(
-                          `Hello Sridhar Electrical,\nName: ${submitState.submittedValues.name}\nPhone: ${submitState.submittedValues.phone}\nService: ${submitState.submittedValues.service}${
+                          `Hello Sridhar Electrical,\nName: ${submitState.submittedValues.name}\nPhone: ${submitState.submittedValues.phone}${
+                            submitState.submittedValues.email
+                              ? `\nEmail: ${submitState.submittedValues.email}`
+                              : ""
+                          }\nLocation: ${submitState.submittedValues.location}\nService: ${submitState.submittedValues.service}${
                             submitState.submittedValues.message
                               ? `\nDetails: ${submitState.submittedValues.message}`
                               : ""

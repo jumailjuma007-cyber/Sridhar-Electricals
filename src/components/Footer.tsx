@@ -1,7 +1,8 @@
 import React from "react";
 import Image from "next/image";
-import { Mail, PhoneCall } from "lucide-react";
-import { BUSINESS } from "@/data/business";
+import Link from "next/link";
+import { Clock, Mail, MapPin, PhoneCall } from "lucide-react";
+import { BUSINESS, LOCATION, hasStreetAddress } from "@/data/business";
 
 export function Footer() {
   return (
@@ -38,13 +39,14 @@ export function Footer() {
               Quick Links
             </h3>
             <ul className="mt-3 grid grid-cols-2 gap-2 text-sm text-[var(--muted)]">
-              <li><a href="#home" className="hover:text-[var(--fg-strong)]">Home</a></li>
-              <li><a href="#showcase" className="hover:text-[var(--fg-strong)]">3D Showroom</a></li>
-              <li><a href="#services" className="hover:text-[var(--fg-strong)]">Services</a></li>
-              <li><a href="#about" className="hover:text-[var(--fg-strong)]">About</a></li>
-              <li><a href="#why-us" className="hover:text-[var(--fg-strong)]">Why Choose Us</a></li>
-              <li><a href="#products" className="hover:text-[var(--fg-strong)]">Products</a></li>
-              <li><a href="#contact" className="hover:text-[var(--fg-strong)]">Contact</a></li>
+              <li><Link href="/" className="hover:text-[var(--fg-strong)]">Home</Link></li>
+              <li><a href="/#showcase" className="hover:text-[var(--fg-strong)]">3D Showroom</a></li>
+              <li><Link href="/services" className="hover:text-[var(--fg-strong)]">Services</Link></li>
+              <li><Link href="/blog" className="hover:text-[var(--fg-strong)]">Blog</Link></li>
+              <li><Link href="/about" className="hover:text-[var(--fg-strong)]">About</Link></li>
+              <li><Link href="/about#why-us" className="hover:text-[var(--fg-strong)]">Why Choose Us</Link></li>
+              <li><Link href="/gallery" className="hover:text-[var(--fg-strong)]">Gallery</Link></li>
+              <li><Link href="/contact" className="hover:text-[var(--fg-strong)]">Contact</Link></li>
             </ul>
           </div>
 
@@ -68,6 +70,25 @@ export function Footer() {
                 {BUSINESS.email}
               </a>
             </div>
+
+            <div className="mt-4 space-y-2 border-t border-[var(--border)] pt-4 text-xs text-[var(--muted)]">
+              <p className="flex items-start gap-2">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#6FA85B] dark:text-[#B7D7A8]" />
+                <span>{BUSINESS.hours}</span>
+              </p>
+              <p className="flex items-start gap-2">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#6FA85B] dark:text-[#B7D7A8]" />
+                <span>
+                  {hasStreetAddress()
+                    ? [LOCATION.street, LOCATION.locality, LOCATION.region, LOCATION.postalCode]
+                        .filter(Boolean)
+                        .join(", ")
+                    : LOCATION.serviceAreas.length > 0
+                      ? `Serving ${LOCATION.serviceAreas.join(", ")}`
+                      : "Serving homes, shops and worksites across the region"}
+                </span>
+              </p>
+            </div>
           </div>
         </div>
 
@@ -75,7 +96,7 @@ export function Footer() {
           <span>
             &copy; {new Date().getFullYear()} {BUSINESS.name}. All rights reserved.
           </span>
-          <span>CCTV Surveillance &amp; Electrical Engineering</span>
+          <span>Electrical · CCTV · Solar · RO · Plumbing</span>
         </div>
       </div>
     </footer>

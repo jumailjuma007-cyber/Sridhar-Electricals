@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   Eye,
@@ -29,11 +30,7 @@ const ShowroomCanvas = dynamic(
   }
 );
 
-export function ShowcaseSection({
-  onSelectEnquiry,
-}: {
-  onSelectEnquiry: (subject: string) => void;
-}) {
+export function ShowcaseSection() {
   const [selectedId, setSelectedId] = useState<CameraId>("bullet");
   const [trackingMode, setTrackingMode] = useState(true);
   const [preset, setPreset] = useState<ViewAnglePreset>("iso");
@@ -267,13 +264,14 @@ export function ShowcaseSection({
             </div>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <a
-                href="#contact"
-                onClick={() => onSelectEnquiry(`CCTV Camera Installation - ${activeCamera.name}`)}
+              <Link
+                href={`/contact?subject=${encodeURIComponent(
+                  `CCTV Camera Installation - ${activeCamera.name}`
+                )}`}
                 className="flex-1 rounded-2xl bg-[var(--forest)] px-5 py-3.5 text-center text-sm font-semibold text-white transition hover:bg-[var(--dark-green)] dark:bg-[#B7D7A8] dark:text-[#10291D] dark:hover:bg-[#E8F2E3]"
               >
                 Request Quote for {activeCamera.shortName}
-              </a>
+              </Link>
               <a
                 href={buildWhatsAppUrl(
                   `Hello Sridhar Electrical, I would like details and a quote for ${activeCamera.name} installation.`

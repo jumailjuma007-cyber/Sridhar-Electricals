@@ -6,7 +6,10 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
-import { BUSINESS } from "@/data/business";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
+import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
+import { BUSINESS, LOCATION, hasStreetAddress } from "@/data/business";
 import { SERVICES } from "@/data/services";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -54,7 +57,6 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: BUSINESS.name }],
   creator: BUSINESS.name,
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "en_IN",
@@ -83,7 +85,7 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true },
   },
   icons: {
-    icon: "/favicon.svg",
+    icon: "/images/logo-light-512.png",
   },
   category: "business",
 };
@@ -100,25 +102,63 @@ export const viewport: Viewport = {
 
 const themeBootstrap = `(function(){try{var saved=localStorage.getItem("se-theme");var dark=saved?saved==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",dark);document.documentElement.style.colorScheme=dark?"dark":"light";}catch(e){}})();`;
 
+const areaServed =
+  LOCATION.serviceAreas.length > 0
+    ? LOCATION.serviceAreas.map((area) => ({ "@type": "City", name: area }))
+    : { "@type": "Country", name: LOCATION.country };
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
   "@id": `${siteUrl}/#business`,
   name: BUSINESS.name,
   description:
-    "CCTV installation, maintenance, repair and upgrades, plus electrical installation and repair for homes, shops, offices and small industrial sites.",
+    "CCTV installation, maintenance, repair and upgrades, electrical installation and repair, solar power systems, RO water purifiers and plumbing works for homes, shops, offices and small industrial sites.",
   telephone: "+919786806778",
   email: BUSINESS.email,
   url: siteUrl,
-  image: `${siteUrl}/images/og-cover.jpg`,
-  address: {
-    "@type": "PostalAddress",
-    addressCountry: "IN",
+  image: `${siteUrl}/images/logo-light-512.png`,
+  ...(hasStreetAddress()
+    ? {
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: LOCATION.street,
+          addressLocality: LOCATION.locality,
+          addressRegion: LOCATION.region,
+          postalCode: LOCATION.postalCode,
+          addressCountry: "IN",
+        },
+      }
+    : {
+        address: {
+          "@type": "PostalAddress",
+          addressCountry: "IN",
+        },
+      }),
+  ...(LOCATION.coordinates
+    ? {
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: LOCATION.coordinates.lat,
+          longitude: LOCATION.coordinates.lng,
+        },
+      }
+    : {}),
+  ...(LOCATION.googleBusinessUrl ? { sameAs: [LOCATION.googleBusinessUrl] } : {}),
+  openingHoursSpecification: {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+    ],
+    opens: "09:30",
+    closes: "18:30",
   },
-  areaServed: {
-    "@type": "Country",
-    name: "India",
-  },
+  areaServed,
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     name: "Electrical and CCTV services",
@@ -152,7 +192,12 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased selection:bg-[#B7D7A8] selection:text-[#10291D]">
-        <Providers>{children}</Providers>
+        <Providers>
+          <Navbar />
+          {children}
+          <Footer />
+          <FloatingWhatsApp />
+        </Providers>
       </body>
     </html>
   );

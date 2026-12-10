@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Activity,
@@ -17,6 +19,7 @@ import {
   Wrench,
   X,
   Zap,
+  ArrowUpRight,
 } from "lucide-react";
 import { SERVICES, ServiceItem } from "@/data/services";
 import { ScrollReveal } from "./ScrollReveal";
@@ -43,11 +46,7 @@ const SERVICE_CATEGORIES = [
   "RO & Plumbing",
 ] as const;
 
-export function ServicesSection({
-  onEnquireService,
-}: {
-  onEnquireService: (serviceTitle: string) => void;
-}) {
+export function ServicesSection() {
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
   const [activeCategory, setActiveCategory] = useState<string>("All");
 
@@ -100,9 +99,18 @@ export function ServicesSection({
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.4, delay: idx * 0.04 }}
                 whileHover={{ y: -6 }}
-                className="glass-panel group flex flex-col justify-between rounded-3xl p-6 transition-shadow hover:shadow-xl"
+                className="glass-panel group flex flex-col justify-between overflow-hidden rounded-3xl p-6 transition-shadow hover:shadow-xl"
               >
                 <div>
+                  <div className="relative -mx-6 -mt-6 mb-5 h-44 overflow-hidden">
+                    <Image
+                      src={svc.imageSrc}
+                      alt={svc.imageAlt}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--bg-soft)] text-[var(--forest)] transition-transform group-hover:scale-105 dark:text-[#B7D7A8]">
                       <Icon className="h-6 w-6" />
@@ -130,13 +138,12 @@ export function ServicesSection({
                     <ChevronRight className="h-3.5 w-3.5" />
                   </button>
 
-                  <a
-                    href="#contact"
-                    onClick={() => onEnquireService(svc.title)}
+                  <Link
+                    href={`/contact?subject=${encodeURIComponent(svc.title)}`}
                     className="rounded-xl bg-[var(--bg-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--forest)] transition hover:bg-[var(--forest)] hover:text-white dark:text-[#B7D7A8] dark:hover:bg-[#B7D7A8] dark:hover:text-[#10291D]"
                   >
                     Get Enquiry
-                  </a>
+                  </Link>
                 </div>
               </motion.article>
             );
@@ -194,7 +201,15 @@ export function ServicesSection({
                 {selectedService.deliverables}
               </div>
 
-              <div className="mt-6 flex justify-end gap-3">
+              <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
+                <Link
+                  href={`/services/${selectedService.id}`}
+                  onClick={() => setSelectedService(null)}
+                  className="mr-auto inline-flex items-center gap-1 text-xs font-semibold text-[var(--fg-strong)] transition hover:text-[#3A7550] dark:hover:text-[#B7D7A8]"
+                >
+                  Full service page
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
                 <button
                   type="button"
                   onClick={() => setSelectedService(null)}
@@ -202,16 +217,13 @@ export function ServicesSection({
                 >
                   Close
                 </button>
-                <a
-                  href="#contact"
-                  onClick={() => {
-                    onEnquireService(selectedService.title);
-                    setSelectedService(null);
-                  }}
+                <Link
+                  href={`/contact?subject=${encodeURIComponent(selectedService.title)}`}
+                  onClick={() => setSelectedService(null)}
                   className="rounded-xl bg-[var(--forest)] px-5 py-2.5 text-sm font-semibold text-white dark:bg-[#B7D7A8] dark:text-[#10291D]"
                 >
                   Enquire Now
-                </a>
+                </Link>
               </div>
             </motion.div>
           </motion.div>

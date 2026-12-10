@@ -2,10 +2,10 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Eye, SlidersHorizontal, X } from "lucide-react";
+import { ArrowRight, Eye, X } from "lucide-react";
 import { GALLERY_ITEMS, GalleryItem } from "@/data/gallery";
-import { BEFORE_AFTER_CASES, BeforeAfterCategory } from "@/data/beforeAfter";
 import { ScrollReveal } from "./ScrollReveal";
 
 const GALLERY_FILTERS = [
@@ -14,7 +14,7 @@ const GALLERY_FILTERS = [
   "Electrical Work",
   "Solar & RO Systems",
   "Plumbing Works",
-  "Before & After",
+  "Our Store",
 ] as const;
 
 function CapabilityVisual({ item }: { item: GalleryItem }) {
@@ -142,12 +142,7 @@ function CapabilityVisual({ item }: { item: GalleryItem }) {
 
 export function GallerySection() {
   const [filter, setFilter] = useState<string>("All");
-  const [baCategory, setBaCategory] = useState<BeforeAfterCategory>("Solar Systems");
-  const [sliderPos, setSliderPos] = useState(50);
   const [lightboxItem, setLightboxItem] = useState<GalleryItem | null>(null);
-
-  const activeBaCase =
-    BEFORE_AFTER_CASES.find((c) => c.category === baCategory) ?? BEFORE_AFTER_CASES[0];
 
   const visibleItems = GALLERY_ITEMS.filter(
     (item) => filter === "All" || item.category === filter
@@ -159,142 +154,15 @@ export function GallerySection() {
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <ScrollReveal>
             <h2 className="font-display text-3xl font-bold tracking-tight text-[var(--fg-strong)] sm:text-4xl lg:text-5xl">
-              Our Work &amp; Installation Previews
+              Our Work &amp; Installation References
             </h2>
           </ScrollReveal>
           <ScrollReveal delay={0.1}>
             <p className="max-w-xl text-xs leading-relaxed text-[var(--muted)] sm:text-sm">
-              Interactive previews of our CCTV routing, electrical panels, solar arrays, RO
-              purifiers, and plumbing installations. Verified site photos can be swapped in directly.
+              Browse installation photos and service references for CCTV,
+              electrical work, solar, RO systems, plumbing, and our store.
             </p>
           </ScrollReveal>
-        </div>
-
-        {/* Before & After Showcase: Solar Systems, RO Systems & Plumbing Works */}
-        <div className="glass-panel mt-10 rounded-3xl p-5 sm:p-8">
-          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-            <ScrollReveal>
-              <h3 className="font-display text-xl font-bold text-[var(--fg-strong)] sm:text-2xl">
-                Before &amp; After: Solar, RO Systems &amp; Plumbing Works
-              </h3>
-            </ScrollReveal>
-
-            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Before and After Categories">
-              {(["Solar Systems", "RO Systems", "Plumbing Works"] as BeforeAfterCategory[]).map(
-                (cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    role="tab"
-                    aria-selected={baCategory === cat}
-                    onClick={() => setBaCategory(cat)}
-                    className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-                      baCategory === cat
-                        ? "bg-[var(--forest)] text-white dark:bg-[#B7D7A8] dark:text-[#10291D]"
-                        : "border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] hover:bg-[var(--bg-soft)]"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                )
-              )}
-            </div>
-          </div>
-
-          <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
-            <strong className="font-semibold text-[var(--fg-strong)]">{activeBaCase.title}:</strong>{" "}
-            {activeBaCase.caption}
-          </p>
-
-          {/* Interactive Comparison Slider */}
-          <div className="relative mt-5 h-64 w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-[#10291D] sm:h-80">
-            <div className="absolute inset-0">
-              <Image
-                src={activeBaCase.afterImg}
-                alt={activeBaCase.afterAlt}
-                fill
-                sizes="(max-width: 1024px) 100vw, 1100px"
-                className="object-cover"
-              />
-              <span className="absolute bottom-3 right-3 rounded-full bg-[#10291D]/85 px-3 py-1 font-mono-tech text-[11px] font-semibold text-[#B7D7A8] backdrop-blur-sm">
-                AFTER
-              </span>
-            </div>
-
-            <div
-              className="absolute inset-0"
-              style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
-            >
-              <Image
-                src={activeBaCase.beforeImg}
-                alt={activeBaCase.beforeAlt}
-                fill
-                sizes="(max-width: 1024px) 100vw, 1100px"
-                className="object-cover"
-              />
-              <span className="absolute bottom-3 left-3 rounded-full bg-black/75 px-3 py-1 font-mono-tech text-[11px] font-semibold text-amber-300 backdrop-blur-sm">
-                BEFORE
-              </span>
-            </div>
-
-            <div
-              className="pointer-events-none absolute inset-y-0 z-10 w-0.5 bg-[#B7D7A8]"
-              style={{ left: `${sliderPos}%` }}
-            >
-              <div className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#10291D] bg-[#B7D7A8] text-[#10291D] shadow-md">
-                <SlidersHorizontal className="h-4 w-4" />
-              </div>
-            </div>
-
-            <input
-              type="range"
-              min={5}
-              max={95}
-              value={sliderPos}
-              onChange={(e) => setSliderPos(Number(e.target.value))}
-              aria-label={`Before and after comparison slider for ${activeBaCase.category}`}
-              className="absolute inset-0 z-20 h-full w-full cursor-ew-resize opacity-0"
-            />
-          </div>
-
-          {/* Side-by-Side Before & After Cards */}
-          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3">
-              <div className="relative h-48 w-full overflow-hidden rounded-xl">
-                <Image
-                  src={activeBaCase.beforeImg}
-                  alt={activeBaCase.beforeAlt}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 520px"
-                  className="object-cover"
-                />
-                <span className="absolute left-2.5 top-2.5 rounded-lg bg-black/75 px-2.5 py-1 font-mono-tech text-[11px] font-semibold text-amber-300">
-                  BEFORE
-                </span>
-              </div>
-              <p className="mt-2 text-[11px] text-[var(--muted)]">
-                Source: {activeBaCase.beforeCredit}
-              </p>
-            </div>
-
-            <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3">
-              <div className="relative h-48 w-full overflow-hidden rounded-xl">
-                <Image
-                  src={activeBaCase.afterImg}
-                  alt={activeBaCase.afterAlt}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 520px"
-                  className="object-cover"
-                />
-                <span className="absolute left-2.5 top-2.5 rounded-lg bg-[#183D2B]/90 px-2.5 py-1 font-mono-tech text-[11px] font-semibold text-[#B7D7A8]">
-                  AFTER
-                </span>
-              </div>
-              <p className="mt-2 text-[11px] text-[var(--muted)]">
-                Source: {activeBaCase.afterCredit}
-              </p>
-            </div>
-          </div>
         </div>
 
         {/* Category Filter Tabs */}
@@ -359,13 +227,13 @@ export function GallerySection() {
                 >
                   View Preview
                 </button>
-                <a
+                <Link
                   href={item.linkHref}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--forest)] transition hover:underline dark:text-[#B7D7A8]"
                 >
                   {item.linkLabel}
                   <ArrowRight className="h-3.5 w-3.5" />
-                </a>
+                </Link>
               </div>
             </motion.article>
           ))}
@@ -410,14 +278,14 @@ export function GallerySection() {
                 {lightboxItem.scopeNote}
               </p>
               <div className="mt-5 flex justify-end">
-                <a
+                <Link
                   href={lightboxItem.linkHref}
                   onClick={() => setLightboxItem(null)}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--forest)] px-5 py-2.5 text-sm font-semibold text-white dark:bg-[#B7D7A8] dark:text-[#10291D]"
                 >
                   {lightboxItem.linkLabel}
                   <ArrowRight className="h-4 w-4" />
-                </a>
+                </Link>
               </div>
             </motion.div>
           </motion.div>

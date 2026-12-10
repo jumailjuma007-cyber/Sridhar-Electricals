@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
@@ -127,13 +128,13 @@ export function AboutSection() {
             </ul>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a
-                href="#contact"
+              <Link
+                href="/contact"
                 className="inline-flex items-center gap-2 rounded-2xl bg-[var(--forest)] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-[#183D2B]/20 transition hover:bg-[var(--dark-green)] dark:bg-[#B7D7A8] dark:text-[#10291D] dark:hover:bg-[#E8F2E3]"
               >
                 Get Free Consultation
                 <ArrowUpRight className="h-4 w-4" />
-              </a>
+              </Link>
               <a
                 href={BUSINESS.phoneHref}
                 className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-sm font-semibold text-[var(--fg-strong)] transition hover:border-[#B7D7A8] hover:bg-[var(--bg-soft)]"

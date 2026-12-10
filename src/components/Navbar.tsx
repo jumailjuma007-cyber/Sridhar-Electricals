@@ -2,24 +2,31 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { useTheme } from "./Providers";
 import { BUSINESS } from "@/data/business";
 import { motion, AnimatePresence } from "framer-motion";
 
 const NAV_LINKS = [
-  { id: "home", label: "Home" },
-  { id: "services", label: "Services" },
-  { id: "products", label: "Products" },
-  { id: "gallery", label: "Gallery" },
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/services", label: "Services" },
+  { href: "/blog", label: "Blog" },
+  { href: "/gallery", label: "Gallery" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export function Navbar() {
   const { theme, toggleTheme } = useTheme();
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeId, setActiveId] = useState("home");
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   useEffect(() => {
     window.dispatchEvent(
@@ -43,28 +50,7 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    const sections = NAV_LINKS.map((l) => document.getElementById(l.id)).filter(
-      Boolean
-    ) as HTMLElement[];
-
-    if (!sections.length) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: "-35% 0px -55% 0px", threshold: 0.01 }
-    );
-
-    sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
-  }, []);
-
-  const pillId = hoveredId ?? activeId;
+  const pillId = hoveredId ?? pathname;
 
   return (
     <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
@@ -119,37 +105,30 @@ export function Navbar() {
 
           <div className="relative flex items-center justify-between gap-3 px-3 py-2.5 sm:px-4">
             {/* Logo */}
-            <a
-              href="#home"
-              className="group flex min-w-0 items-center gap-2.5 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#183D2B]/50 dark:focus-visible:ring-white/60"
+            <Link
+              href="/"
+              aria-label={`${BUSINESS.name} home`}
+              className="group flex shrink-0 items-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#183D2B]/50 dark:focus-visible:ring-white/60"
             >
-              <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl ring-1 ring-[#183D2B]/10 transition group-hover:ring-[#183D2B]/25 sm:h-11 sm:w-11 dark:ring-white/25 dark:group-hover:ring-white/45">
+              <span className="relative block h-14 w-24 shrink-0 sm:h-16 sm:w-32">
                 <Image
                   src={BUSINESS.logoLightPath}
-                  alt={`${BUSINESS.name} logo`}
+                  alt=""
                   fill
-                  sizes="44px"
+                  sizes="(min-width: 640px) 128px, 96px"
                   className="object-contain dark:hidden"
                   priority
                 />
                 <Image
                   src={BUSINESS.logoDarkPath}
-                  alt={`${BUSINESS.name} logo`}
+                  alt=""
                   fill
-                  sizes="44px"
+                  sizes="(min-width: 640px) 128px, 96px"
                   className="hidden object-contain dark:block"
                   priority
                 />
               </span>
-              <span className="min-w-0">
-                <span className="block truncate font-display text-[13px] font-bold tracking-tight text-[#10291D] sm:text-[15px] dark:text-white">
-                  {BUSINESS.shortName}
-                </span>
-                <span className="hidden truncate text-[10px] font-medium uppercase tracking-[0.12em] text-[#10291D]/55 sm:block dark:text-white/55">
-                  Electrical · CCTV · Solar · RO
-                </span>
-              </span>
-            </a>
+            </Link>
 
             {/* Centered links */}
             <nav
@@ -157,16 +136,16 @@ export function Navbar() {
               className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full border border-[#183D2B]/8 bg-white/35 p-1 backdrop-blur-md lg:flex dark:border-white/10 dark:bg-black/20"
             >
               {NAV_LINKS.map((link) => {
-                const isPill = pillId === link.id;
+                const isPill = pillId === link.href;
                 return (
-                  <a
-                    key={link.id}
-                    href={`#${link.id}`}
-                    onMouseEnter={() => setHoveredId(link.id)}
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onMouseEnter={() => setHoveredId(link.href)}
                     onMouseLeave={() => setHoveredId(null)}
-                    onFocus={() => setHoveredId(link.id)}
+                    onFocus={() => setHoveredId(link.href)}
                     onBlur={() => setHoveredId(null)}
-                    aria-current={activeId === link.id ? "page" : undefined}
+                    aria-current={isActive(link.href) ? "page" : undefined}
                     className="relative rounded-full px-4 py-2 text-[13px] font-medium"
                   >
                     {isPill && (
@@ -185,7 +164,7 @@ export function Navbar() {
                     >
                       {link.label}
                     </span>
-                  </a>
+                  </Link>
                 );
               })}
             </nav>
@@ -212,13 +191,13 @@ export function Navbar() {
                 </motion.div>
               </button>
 
-              <a
-                href="#contact"
+              <Link
+                href="/contact"
                 className="group hidden items-center gap-1.5 rounded-full bg-[#183D2B] px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_10px_26px_-12px_rgba(24,61,43,0.7)] transition hover:bg-[#10291D] sm:inline-flex dark:bg-[#B7D7A8] dark:text-[#10291D] dark:shadow-[0_10px_26px_-10px_rgba(183,215,168,0.7)] dark:hover:bg-[#E8F2E3]"
               >
                 Get a Quote
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </a>
+              </Link>
 
               <button
                 type="button"
@@ -244,28 +223,28 @@ export function Navbar() {
             >
               <nav className="flex flex-col gap-1 p-3" aria-label="Mobile Navigation">
                 {NAV_LINKS.map((link) => (
-                  <a
-                    key={link.id}
-                    href={`#${link.id}`}
+                  <Link
+                    key={link.href}
+                    href={link.href}
                     onClick={() => setMobileOpen(false)}
                     className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition ${
-                      activeId === link.id
+                      isActive(link.href)
                         ? "bg-[#183D2B]/8 text-[#10291D] dark:bg-white/10 dark:text-white"
                         : "text-[#10291D]/65 hover:bg-[#183D2B]/5 hover:text-[#10291D] dark:text-white/70 dark:hover:bg-white/5 dark:hover:text-white"
                     }`}
                   >
                     {link.label}
                     <ArrowUpRight className="h-4 w-4 opacity-50" />
-                  </a>
+                  </Link>
                 ))}
-                <a
-                  href="#contact"
+                <Link
+                  href="/contact"
                   onClick={() => setMobileOpen(false)}
                   className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-[#183D2B] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#10291D] dark:bg-[#B7D7A8] dark:text-[#10291D] dark:hover:bg-[#E8F2E3]"
                 >
                   Get a Quote
                   <ArrowUpRight className="h-4 w-4" />
-                </a>
+                </Link>
               </nav>
             </motion.div>
           )}

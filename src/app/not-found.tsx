@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[var(--bg)] px-4 text-center text-[var(--fg)]">
+    <main className="flex min-h-[70vh] flex-col items-center justify-center bg-[var(--bg)] px-4 py-20 text-center text-[var(--fg)]">
       <h1 className="font-display text-4xl font-bold text-[var(--fg-strong)]">
         Page Not Found
       </h1>

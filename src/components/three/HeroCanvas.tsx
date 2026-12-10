@@ -99,7 +99,7 @@ function HeroCameraRig({
 
 function FallbackHero2D() {
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center rounded-3xl border border-[var(--border)] bg-[var(--surface-glass)] p-8 text-center">
+    <div className="flex h-full min-h-[340px] w-full flex-col items-center justify-center rounded-3xl border border-[var(--border)] bg-[var(--surface-glass)] p-8 text-center sm:min-h-[420px] lg:min-h-[500px]">
       <svg viewBox="0 0 220 140" className="h-44 w-auto text-[var(--fg)]" aria-hidden="true">
         <rect x="25" y="45" width="22" height="50" rx="6" fill="currentColor" opacity="0.85" />
         <rect x="47" y="62" width="38" height="16" rx="4" fill="#B7D7A8" />
@@ -119,6 +119,7 @@ export function HeroCanvas() {
   const isDark = theme === "dark";
   const pointer = useRef({ x: 0, y: 0 });
   const [webglOk, setWebglOk] = useState(true);
+  const [narrow, setNarrow] = useState(false);
   const { ref: containerRef, inView } = useInView<HTMLDivElement>();
 
   useEffect(() => {
@@ -131,7 +132,17 @@ export function HeroCanvas() {
     }
   }, []);
 
-  if (!webglOk) return <FallbackHero2D />;
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 639px)");
+    const sync = () => setNarrow(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+
+  // Keep the 3D canvas on larger screens; small phones get the lightweight
+  // 2D poster to protect first-load performance.
+  if (!webglOk || narrow) return <FallbackHero2D />;
 
   return (
     <div

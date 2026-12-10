@@ -19,6 +19,20 @@ const enquirySchema = z.object({
     .min(7, "Please enter a valid phone number.")
     .max(20)
     .regex(/^[+\d\s()-]+$/, "Phone number contains invalid characters."),
+  email: z
+    .string()
+    .trim()
+    .max(120)
+    .optional()
+    .refine(
+      (value) => !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
+      "Enter a valid email address."
+    ),
+  location: z
+    .string()
+    .trim()
+    .min(2, "Please enter the area, city or PIN code.")
+    .max(120),
   service: z.string().trim().min(2, "Please select a service.").max(120),
   message: z.string().trim().max(MAX_MESSAGE).optional().default(""),
   // Honeypot: real users never fill this hidden field.
